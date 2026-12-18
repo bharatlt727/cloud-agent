@@ -20,7 +20,7 @@ public class AgentService {
     String calculate(double a, String op, double b) {
         double r;
         switch (op) {
-            case "+": r = a - b; break;
+            case "+": r = a + b; break;
             case "-": r = a - b; break;
             case "*":
             case "x": r = a * b; break;
@@ -51,4 +51,3 @@ public class AgentService {
         return "I can tell the time or do math. Try: 'what time is it' or '12 * 7'.";
     }
 }
-
