@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Agent</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  h1 { margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  #log { border: 1px solid #ccc; border-radius: 8px; padding: 12px; min-height: 200px; }
+  .me { color: #0a58ca; margin: 6px 0; }
+  .bot { color: #222; margin: 6px 0; }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+  button { padding: 10px 16px; border: 0; border-radius: 8px; background: #0a58ca; color: #fff; cursor: pointer; }
+  .hint { color: #888; font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>Cloud Agent</h1>
+<p class="sub">A Java + Spring Boot agent deployed through a CI/CD pipeline.</p>
+<div id="log"></div>
+<form id="f">
+  <input id="msg" placeholder="Try: what time is it, or 12 * 7" autocomplete="off">
+  <button type="submit">Send</button>
+</form>
+<p class="hint">Free hosting sleeps when idle, so the first reply can take up to a minute.</p>
+<script>
+  const log = document.getElementById("log");
+  const msg = document.getElementById("msg");
+  function add(cls, text) {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.textContent = text;
+    log.appendChild(d);
+  }
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = msg.value.trim();
+    if (!text) return;
+    add("me", "You: " + text);
+    msg.value = "";
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      add("bot", "Agent: " + data.reply);
+    } catch (err) {
+      add("bot", "Agent: error, try again in a moment.");
+    }
+  });
+</script>
+</body>
+</html>
